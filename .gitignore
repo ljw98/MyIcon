@@ -1,0 +1,8 @@
+node_modules/
+.nuxt/
+.output/
+*.log
+.DS_Store
+public/data/.thumb/
+*.bak*
+_backup/
