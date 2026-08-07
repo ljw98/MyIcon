@@ -1,0 +1,14 @@
+services:
+  myicon:
+    build: .
+    container_name: myicon
+    ports:
+      - "3000:3000"
+    volumes:
+      - myicon-data:/app/public/data
+      - myicon-auth:/app/server/data
+    restart: unless-stopped
+
+volumes:
+  myicon-data:
+  myicon-auth:

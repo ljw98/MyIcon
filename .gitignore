@@ -1,8 +1,28 @@
+# 依赖与构建产物
 node_modules/
 .nuxt/
 .output/
+
+# 日志与系统文件
 *.log
 .DS_Store
+
+# 缩略图缓存（可随时重新生成）
 public/data/.thumb/
+
+# 历史备份文件
 *.bak*
 _backup/
+
+# 运行时数据（大体积二进制，不入库）
+public/data/icon/
+public/data/wallpaper/
+public/data/qrcode/
+public/data/img/
+
+# 截图等临时文件
+ssr-home.png
+tmp-*.png
+
+# 其他包管理器锁文件（已用 npm）
+pnpm-lock.yaml
