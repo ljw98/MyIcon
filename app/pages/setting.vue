@@ -895,7 +895,7 @@ async function loadDataStats() {
     statsLoaded.value = true;
     nextTick(() => renderChart());
   } catch (e) {
-    console.error("加载数据统计失败", e);
+    console.warn("加载数据统计失败", e);
   }
 }
 
@@ -1223,7 +1223,7 @@ onMounted(async () => {
         data.username = authConfig.username;
       }
     }).catch((err) => {
-      console.error("读取认证配置失败", err);
+      console.warn("读取认证配置失败", err);
     });
     await Promise.all([authPromise, loadDataStats(), checkRunningTask()]);
   } else {

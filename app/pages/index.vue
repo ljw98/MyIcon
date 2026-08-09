@@ -366,7 +366,7 @@ watch(() => data.menu_selected, async (val) => {
     try {
       globalVars.data.iconFiles = await api.readIconFiles();
     } catch (err) {
-      console.error("Failed to load icon files:", err);
+      console.warn("Failed to load icon files:", err);
       _iconLoaded = false; // 请求失败重置标记，允许下次重试
     }
   }
@@ -422,7 +422,7 @@ async function refreshData() {
       count: d.files.length,
     }));
   } catch (err) {
-    console.error("Refresh icon data failed:", err);
+    console.warn("Refresh icon data failed:", err);
   }
 }
 

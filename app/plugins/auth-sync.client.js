@@ -4,6 +4,6 @@ export default defineNuxtPlugin(() => {
   const TOKEN_KEY = 'auth-token'
   const token = localStorage.getItem(TOKEN_KEY)
   if (token && !document.cookie.includes(TOKEN_KEY + '=')) {
-    document.cookie = TOKEN_KEY + '=' + encodeURIComponent(token) + '; path=/; max-age=2592000; SameSite=Lax'
+    document.cookie = TOKEN_KEY + '=' + encodeURIComponent(token) + '; path=/; max-age=604800; SameSite=Lax'
   }
 })
