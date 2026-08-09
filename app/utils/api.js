@@ -16,8 +16,8 @@ function getCookie(name) {
 
 function setCookie(name, value) {
   if (typeof document === 'undefined') return
-  // 30 days expiry, root path, same-site lax for SSR compatibility
-  document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=2592000; SameSite=Lax'
+  // 7 days expiry（与服务端 token 过期时间对齐）, root path, same-site lax for SSR compatibility
+  document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=604800; SameSite=Lax'
 }
 
 function removeCookie(name) {
