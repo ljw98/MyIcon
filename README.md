@@ -2,6 +2,12 @@
 
 极简图标库，专为 NAS 设计。图标管理 Web 应用，提供在线图标链接，支持分类管理、上传、搜索、编辑、缩略图缓存与数据统计。
 
+## 截图
+
+| 首页 | 设置页 | 关于页 |
+|------|--------|--------|
+| ![home](README-screenshots/home.png) | ![settings](README-screenshots/settings.png) | ![about](README-screenshots/about.png) |
+
 ## 技术栈
 
 - **框架：** Nuxt 4 + Vue 3（SSR）

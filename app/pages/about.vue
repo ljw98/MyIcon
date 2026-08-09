@@ -31,7 +31,7 @@
         <div class="card-subtitle">{{ $t("about.contactEmail") }}</div>
         <div class="card-desc">909404721@qq.com</div>
         <div class="card-subtitle">{{ $t("about.updateDate") }}</div>
-        <div class="card-desc">2026-08-02</div>
+        <div class="card-desc">2026-08-09</div>
       </template>
       <!-- Docker 部署 -->
       <template v-else-if="card.key === 'docker'">
@@ -204,6 +204,7 @@ const data = reactive({
   thanks: [
     { key: "iconLibraryXushier", url: "https://github.com/xushier/HD-Icons" },
     { key: "iconLibraryIconfont", url: "https://www.iconfont.cn" },
+    { key: "iconLibraryIgoutu", url: "https://igoutu.cn" },
     { key: "wallpaperUnsplash", url: "https://unsplash.com" },
     { key: "wallpaperPixabay", url: "https://pixabay.com" },
   ],
