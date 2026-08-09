@@ -25,6 +25,45 @@ function removeCookie(name) {
   document.cookie = name + '=; path=/; max-age=0'
 }
 
+/**
+ * 清除本地 token（cookie + localStorage）
+ */
+function clearStoredToken() {
+  removeCookie(TOKEN_KEY)
+  removeCookie(USER_KEY)
+  if (hasLocalStorage()) {
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
+  }
+}
+
+/**
+ * 统一 401 处理：token 无效/过期（如容器重部署后 tokens.json 重置）时，
+ * 清除本地过期 token 并跳转登录页
+ */
+let redirecting = false
+function handleUnauthorized() {
+  clearStoredToken()
+  if (!redirecting && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+    redirecting = true
+    window.location.pathname = '/login'
+  }
+}
+
+/**
+ * 带 token 认证的请求封装；任一需要登录态的接口收到 401 时自动清理并跳登录
+ */
+async function authFetch(url, options = {}) {
+  try {
+    return await $fetch(url, options)
+  } catch (err) {
+    if (err && (err.statusCode === 401 || err.status === 401)) {
+      handleUnauthorized()
+    }
+    throw err
+  }
+}
+
 export default {
   /**
    * 获取存储的 token
@@ -64,12 +103,7 @@ export default {
    * 清除 token
    */
   clearToken() {
-    removeCookie(TOKEN_KEY)
-    removeCookie(USER_KEY)
-    if (hasLocalStorage()) {
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem(USER_KEY)
-    }
+    clearStoredToken()
   },
 
   /**
@@ -80,6 +114,7 @@ export default {
       method: "POST",
       body: { username, password },
     });
+    // 登录接口不拦截 401（密码错误不算 token 过期），所以不用 authFetch
     // 登录成功后保存 token
     if (res.token) {
       this.setToken(res.token, res.username || username)
@@ -105,7 +140,7 @@ export default {
    * 读取认证配置
    */
   async getAuthConfig() {
-    return await $fetch("/api/authConfig", {
+    return await authFetch("/api/authConfig", {
       method: "GET",
       headers: this.getHeaders(),
     });
@@ -115,7 +150,7 @@ export default {
    * 保存认证配置
    */
   async saveAuthConfig(config) {
-    return await $fetch("/api/authSave", {
+    return await authFetch("/api/authSave", {
       method: "POST",
       headers: this.getHeaders(),
       body: config,
@@ -134,7 +169,7 @@ export default {
    * 读取配置文件
    */
   async readConfig(path) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -148,7 +183,7 @@ export default {
    * 写入配置文件
    */
   async writeConfig(path, config) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -163,7 +198,7 @@ export default {
    * 批量读取图标目录（一次返回所有分类及文件列表）
    */
   async readIconFiles() {
-    return await $fetch("/api/icon-files", {
+    return await authFetch("/api/icon-files", {
       method: "GET",
       headers: this.getHeaders(),
     });
@@ -173,7 +208,7 @@ export default {
    * 读取文件夹内容
    */
   async readDir(path) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -187,7 +222,7 @@ export default {
    * 删除文件或文件夹
    */
   async deleteFile(path) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -201,7 +236,7 @@ export default {
    * 创建文件夹
    */
   async mkdir(path) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -215,7 +250,7 @@ export default {
    * 重命名文件或文件夹
    */
   async rename(oldPath, newPath) {
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: this.getHeaders(),
       body: {
@@ -235,7 +270,7 @@ export default {
     formData.append("action", "upload");
     formData.append("path", path);
     const headers = this.getHeaders()
-    return await $fetch("/api/config", {
+    return await authFetch("/api/config", {
       method: "POST",
       headers: headers,
       body: formData,
