@@ -1,7 +1,7 @@
 <template>
   <div class="index-page">
     <div class="page-bg1"></div>
-    <div class="page-bg2"></div>
+    <div class="page-bg2" v-if="globalVars.setting.wallpaper.mirrorDisplay"></div>
     <div class="page-scroll-wrap" style="position: relative">
       <div class="page-header">
         <!-- 顶部导航栏 -->
@@ -90,6 +90,7 @@
       </div>
       <!-- 主体部分 -->
       <div
+        ref="pageContentEl"
         class="page-content"
         :style="{
           backdropFilter:
@@ -108,7 +109,8 @@
             @previewImage="previewImage"
           />
           <Setting
-            v-else-if="userRole === 'admin' && data.menu_selected === 'settings'"
+            v-else-if="data.menu_selected === 'settings'"
+            :isAdmin="userRole === 'admin'"
           />
           <About
             v-else-if="data.menu_selected === 'about'"
@@ -171,6 +173,46 @@ const userRole = computed(() => (authToken.value ? "admin" : "tourist"));
 // 水合状态：SSR 渲染后 JS 尚未加载完成前为 false，onMounted 后为 true
 const pageReady = ref(false);
 
+// 拼接点位置：page-content 顶部边界（相对 index-page），动态测量
+const contentTop = ref(390);
+const pageContentEl = ref(null);
+let _bgObserver = null;
+
+// 测量拼接点：page-bg1 高度 = page-content 顶部边界，拼接页眉与正文
+// content 在 .page-scroll-wrap 内滚动，实际顶部位置 = offsetTop - scrollTop
+function measureContentTop() {
+  if (pageContentEl.value && typeof window !== "undefined") {
+    const contentEl = pageContentEl.value;
+    const scrollWrap = contentEl.closest(".page-scroll-wrap");
+    let top = contentEl.offsetTop;
+    if (scrollWrap) top -= scrollWrap.scrollTop;
+    contentTop.value = Math.max(top, 0);
+  }
+}
+
+// 挂载后测量，并监听尺寸/字体变化时重新测量
+onMounted(() => {
+  pageReady.value = true;
+  measureContentTop();
+  // 空闲时预取设置/关于页的 chunk（与 defineAsyncComponent 同一 chunk），切换 Tab 瞬间完成
+  const idle = typeof requestIdleCallback === "function"
+    ? requestIdleCallback
+    : (cb) => setTimeout(cb, 2000);
+  idle(() => {
+    import("./setting.vue");
+    import("./about.vue");
+  });
+  // 监听窗口尺寸 / 页面滚动 / header 高度变化（如语言切换导致文字换行）时重新测量
+  window.addEventListener("resize", measureContentTop);
+  window.addEventListener("load", measureContentTop);
+  // 滚动容器滚动时 content 顶部位置变化，跟随更新
+  const scrollWrap = pageContentEl.value?.closest(".page-scroll-wrap");
+  if (scrollWrap) scrollWrap.addEventListener("scroll", measureContentTop, { passive: true });
+  // header 高度变化（语言切换、搜索框显隐）触发重测
+  const headerEl = document.querySelector(".page-header");
+  if (headerEl) _bgObserver = new ResizeObserver(() => measureContentTop()).observe(headerEl);
+});
+
 const data = reactive({
   search_input: "",
   search_keyword: "",
@@ -206,11 +248,12 @@ const data = reactive({
       { value: "home", label: t("index.home") },
       { value: "about", label: t("index.about") },
     ];
-    // 仅管理员显示"设置"
+    // 管理员显示"设置"，游客也显示"设置"（仅本地卡片）+ 登录入口
     if (userRole.value === "admin") {
       options.splice(1, 0, { value: "settings", label: t("index.settings") });
     } else {
-      // 游客显示"登录"入口，点击跳转登录页
+      // 游客显示"设置"（本地个性化）+ "登录"入口
+      options.splice(1, 0, { value: "settings", label: t("index.settings") });
       options.push({ value: "login", label: t("index.login") });
     }
     return options;
@@ -237,8 +280,7 @@ const menuCookie = useCookie("myicon_menu_selected", { default: () => "home" });
 
 // 根据用户角色和 cookie 校正当前选中的菜单项（确保值在 options 中存在）
 function correctMenuSelected() {
-  const allowed = ["home", "about", "login"];
-  if (userRole.value === "admin") allowed.push("settings");
+  const allowed = ["home", "about", "settings", "login"];
   const saved = menuCookie.value;
   data.menu_selected = allowed.includes(saved) ? saved : "home";
 }
@@ -272,6 +314,16 @@ watch(bg_path, (path) => {
     }
   }
 });
+
+// 镜像显示开关：运行时同步 html.mirror-off class（页面加载时由内联脚本预置，这里负责切换后动态增删）
+watch(
+  () => globalVars.setting.wallpaper.mirrorDisplay,
+  (val) => {
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("mirror-off", val === false);
+    }
+  }
+);
 
 // 搜索分类选项（仅分类，不包含"全部"——全部已硬编码在模板中）
 const categoryOptions = computed(() => {
@@ -419,7 +471,7 @@ function previewImage({ item }) {
   top: 0;
   left: 0;
   width: 100%;
-  height: 340px;
+  height: v-bind(contentTop + "px");
   transition: opacity 0.6s ease-in-out;
 }
 
@@ -429,12 +481,22 @@ function previewImage({ item }) {
   background-position: bottom;
   background-image: var(--init-bg-image, none);
   z-index: 0;
-  top: 340px;
+  top: v-bind(contentTop + "px");
   left: 0;
   width: 100%;
-  height: calc(100% - 340px);
+  height: calc(100% - v-bind(contentTop + "px"));
   transform: scaleY(-1);
   transition: opacity 0.6s ease-in-out;
+}
+
+/* 镜像显示关闭：内联脚本 pre-paint 阶段添加该 class，首屏即隐藏镜像背景，避免 SSR 闪现 */
+html.mirror-off .page-bg2 {
+  display: none;
+}
+
+/* 镜像关闭时 page-bg1 铺满整个页面（正常显示，不镜像），避免底部留白 */
+html.mirror-off .page-bg1 {
+  height: 100%;
 }
 
 /* 顶部 */

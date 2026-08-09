@@ -67,6 +67,8 @@
     "errorAuthRead": "读取认证配置失败",
     "errorAuthSave": "保存认证配置失败",
     "errorConfigSave": "保存配置失败",
+    "publishToServer": "应用为站点默认",
+    "publishSuccess": "已应用为站点默认",
     "logoutSuccess": "已退出登录",
     "saved": "已保存",
     "modified": "已修改",
@@ -83,6 +85,7 @@
     },
     "upload": "上传壁纸",
     "uploadImage": "上传图片",
+    "mirrorDisplay": "镜像显示",
     "customWallpaperTip": "上传后自动应用为壁纸",
     "dataManagement": "数据管理",
     "chartCategory": "图标分类",
@@ -195,7 +198,7 @@
     "thanksDesc": "感谢以下优秀的项目和作者，才能更好呈现",
     "techStack": "技术栈",
     "techStackDesc": "本项目基于以下技术栈开发和实现，可自行参考学习",
-    "changelog": "更新日志",
+    "changelog": "版本历程",
     "coffee": "打赏咖啡",
     "coffeeDesc1": "感谢每一位使用 MyIcon 的朋友！如果这个小工具对你有帮助，欢迎来一杯咖啡支持一下~",
     "coffeeDesc2": "每一份支持，都是对我们最大的鼓励！",
@@ -217,18 +220,14 @@
       "element": "基于 Vue 3 的组件库"
     },
     "log": {
-      "aiCoding": "引入 AI 编程",
-      "newNuxt": "全新 Nuxt 架构",
-      "fixCors": "修复跨域问题",
-      "fixUploadSize": "修复上传文件大小限制",
-      "addConfig": "添加个人配置",
-      "addFileManager": "添加文件管理功能",
-      "dockerVersion": "打包上线Docker版",
-      "fetchCorsIssue": "更换为Fetch方式跨域有问题",
-      "localJson": "更改为读取本地JSON",
-      "autoLocalData": "自动获取本地数据",
-      "readExcel": "读取Excel数据",
-      "newProject": "新建项目"
+      "openTourist": "新增权限管理",
+      "aiCoding": "引入 AI 辅助开发",
+      "nuxtMigrate": "迁移至 Nuxt 框架",
+      "addFileManager": "新增文件管理",
+      "nodeExpress": "采用 Node.js + Express 后端",
+      "addConfig": "新增个性化配置",
+      "dockerVersion": "发布 Docker 镜像",
+      "newProject": "项目诞生"
     }
   }
 }

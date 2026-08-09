@@ -16,6 +16,15 @@ import { adjustColorLightness } from "~/utils/color";
 const { locale } = useI18n();
 const elLocale = computed(() => (locale.value === "zh-CN" ? zhCn : en));
 
+// 语言持久化到 cookie：SSR 阶段即可读取正确语言，避免刷新时先显示中文再切换英文
+const localeCookie = useCookie("myicon-locale", {
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: "lax",
+});
+if (localeCookie.value === "en-US" || localeCookie.value === "zh-CN") {
+  locale.value = localeCookie.value;
+}
+
 // 全局变量
 const globalVars = reactive({
   setting: {
@@ -36,6 +45,7 @@ const globalVars = reactive({
       localPath: "/data/wallpaper/bg6.jpg",
       networkUrl: "https://wallpaper.ospyo.com/api/v2/anime",
       bgColor: "#606266",
+      mirrorDisplay: true,
     },
     icon: {
       iconSize: 64,
@@ -57,7 +67,7 @@ const globalVars = reactive({
     pagination: {
       showPagination: true,
       hideSinglePage: true,
-      paginationSize: 50,
+      paginationSize: 100,
     },
     site: {
       language: "zh-CN",
@@ -95,88 +105,102 @@ useHead({
   ],
   script: [
     {
-      innerHTML: `
+      innerHTML: () => {
+        // 服务端默认值快照：管理员在设置页保存到 setting.json 的站点默认（pre-paint 时使用）
+        const defaults = {
+          wallpaper: globalVars.setting.wallpaper,
+          appearance: globalVars.setting.appearance,
+          icon: globalVars.setting.icon,
+        };
+        // 转义 < 防止 JSON 中的 /script 提前闭合内联标签
+        const safeDefaults = JSON.stringify(defaults).replace(/</g, "\\u003c");
+        return `
         (function() {
           try {
             // 设默认值，确保首屏渲染前 --myicon-* 有值（html/body 已暗底，不闪白）
-            document.documentElement.style.setProperty("--myicon-primary", "rgba(64,64,32,0.3)");
-            document.documentElement.style.setProperty("--myicon-accent", "rgb(192,192,192)");
-            document.documentElement.style.setProperty("--el-color-primary", "rgb(192,192,192)");
-            document.documentElement.style.setProperty("--myicon-text", "#333333");
-            document.documentElement.style.setProperty("--myicon-card", "#fafbf6");
-            document.documentElement.style.setProperty("--myicon-card-title", "#333333");
-            document.documentElement.style.setProperty("--myicon-card-desc", "#666666");
-            document.documentElement.style.setProperty("--myicon-icon-text", "#333");
-            document.documentElement.style.setProperty("--myicon-icon-bg", "#fafbf6");
+            var sdata = ${safeDefaults};
+            // 方案二：从服务端 setting.json 获取默认值，pre-paint 就显示正确壁纸（不闪两次）
+            // 1. 先应用服务端默认 CSS 变量（保证首次访问就能显示管理员设置的壁纸）
+            function applyWallpaper(wp) {
+              if (!wp) return;
+              var bgColor = wp.bgColor || "#606266";
+              document.documentElement.style.setProperty("--init-bg-color", bgColor);
+              var bgSrc = "";
+              if (wp.bgType === "local" && wp.localPath) {
+                bgSrc = wp.localPath;
+              } else if (wp.bgType === "custom" && wp.customPath) {
+                bgSrc = wp.customPath;
+              } else if (wp.bgType === "network") {
+                bgSrc = wp.networkUrl || "https://wallpaper.ospyo.com/api/v2/anime";
+              }
+              if (bgSrc) {
+                document.documentElement.style.setProperty("--init-bg-image", "url(" + JSON.stringify(bgSrc) + ")");
+                document.documentElement.setAttribute("data-bg-src", bgSrc);
+                if (bgSrc.charAt(0) === "/") {
+                  var preloadLink = document.createElement("link");
+                  preloadLink.rel = "preload";
+                  preloadLink.as = "image";
+                  preloadLink.href = bgSrc;
+                  document.head.appendChild(preloadLink);
+                }
+              }
+            }
+            function applyTheme(tc) {
+              if (!tc) return;
+              document.documentElement.style.setProperty("--init-primary", tc.primary || "rgba(64,64,32,0.3)");
+              document.documentElement.style.setProperty("--init-accent", tc.accent || "rgb(192,192,192)");
+              document.documentElement.style.setProperty("--init-text", tc.text || "#333333");
+              document.documentElement.style.setProperty("--init-card", tc.card || "#fafbf6");
+              document.documentElement.style.setProperty("--myicon-primary", tc.primary || "rgba(64,64,32,0.3)");
+              document.documentElement.style.setProperty("--myicon-accent", tc.accent || "rgb(192,192,192)");
+              document.documentElement.style.setProperty("--el-color-primary", tc.accent || "rgb(192,192,192)");
+              document.documentElement.style.setProperty("--myicon-text", tc.text || "#333333");
+              document.documentElement.style.setProperty("--myicon-card", tc.card || "#fafbf6");
+              document.documentElement.style.setProperty("--myicon-card-title", tc.cardTitle || "#333333");
+              document.documentElement.style.setProperty("--myicon-card-desc", tc.cardDesc || "#666666");
+            }
+            function applyIconColors(ic) {
+              if (!ic) return;
+              document.documentElement.style.setProperty("--myicon-icon-text", ic.iconCardTextColor || "#333");
+              document.documentElement.style.setProperty("--myicon-icon-bg", ic.iconCardBgColor || "#fafbf6");
+            }
+            // 先应用服务端默认值
+            applyWallpaper(sdata.wallpaper);
+            if (sdata.appearance) {
+              applyTheme(sdata.appearance.themeColor);
+              applyIconColors(sdata.icon);
+              if (sdata.appearance.isDark) {
+                document.documentElement.classList.add("dark");
+              }
+            }
+            // 2. 如果 localStorage 有用户偏好，覆盖服务端默认
             var raw = localStorage.getItem("user-settings");
             if (raw) {
               var s = JSON.parse(raw);
               var w = s.wallpaper;
               if (w) {
-                // 设置背景色
-                var bgColor = w.bgColor || "#606266";
-                document.documentElement.style.setProperty("--init-bg-color", bgColor);
-                // 设置背景图片路径
-                var bgSrc = "";
-                if (w.bgType === "local" && w.localPath) {
-                  bgSrc = w.localPath;
-                } else if (w.bgType === "custom" && w.customPath) {
-                  bgSrc = w.customPath;
-                } else if (w.bgType === "network") {
-                  bgSrc = w.networkUrl || "https://wallpaper.ospyo.com/api/v2/anime";
-                }
-                if (bgSrc) {
-                  document.documentElement.style.setProperty("--init-bg-image", "url(" + JSON.stringify(bgSrc) + ")");
-                  document.documentElement.setAttribute("data-bg-src", bgSrc);
-                  // 预加载壁纸图片（仅本地资源），让浏览器在样式计算前就开始下载
-                  if (bgSrc.charAt(0) === "/") {
-                    var preloadLink = document.createElement("link");
-                    preloadLink.rel = "preload";
-                    preloadLink.as = "image";
-                    preloadLink.href = bgSrc;
-                    document.head.appendChild(preloadLink);
-                  }
+                applyWallpaper(w);
+                // 镜像显示 SSR 闪烁修复：用户关闭时 pre-paint 阶段就隐藏镜像背景（水合后 v-if 会移除元素，class 同步隐藏无闪烁）
+                if (w.mirrorDisplay === false) {
+                  document.documentElement.classList.add("mirror-off");
                 }
               }
               var a = s.appearance;
               if (a) {
-                var tc = a.themeColor;
-                if (tc) {
-                  document.documentElement.style.setProperty("--init-primary", tc.primary || "rgba(64,64,32,0.3)");
-                  document.documentElement.style.setProperty("--init-accent", tc.accent || "rgb(192,192,192)");
-                  document.documentElement.style.setProperty("--init-text", tc.text || tc.textPrimary || "#333333");
-                  document.documentElement.style.setProperty("--init-card", tc.card || tc.backgroundColor || "#fafbf6");
-                  // 同步设置 --myicon-*，防止首屏渲染前 CSS 变量未定义致白闪
-                  document.documentElement.style.setProperty("--myicon-primary", tc.primary || "rgba(64,64,32,0.3)");
-                  document.documentElement.style.setProperty("--myicon-accent", tc.accent || "rgb(192,192,192)");
-                  document.documentElement.style.setProperty("--el-color-primary", tc.accent || "rgb(192,192,192)");
-                  document.documentElement.style.setProperty("--myicon-text", tc.text || tc.textPrimary || "#333333");
-                  document.documentElement.style.setProperty("--myicon-card", tc.card || tc.backgroundColor || "#fafbf6");
-                  document.documentElement.style.setProperty("--myicon-card-title", tc.cardTitle || "#333333");
-                  document.documentElement.style.setProperty("--myicon-card-desc", tc.cardDesc || "#666666");
-                }
-                // 图标卡片专属颜色（从 icon 设置读取）
-                var ic = s.icon;
-                if (ic) {
-                  if (ic.iconCardTextColor) {
-                    document.documentElement.style.setProperty("--myicon-icon-text", ic.iconCardTextColor);
-                  } else {
-                    document.documentElement.style.setProperty("--myicon-icon-text", "#333");
-                  }
-                  if (ic.iconCardBgColor) {
-                    document.documentElement.style.setProperty("--myicon-icon-bg", ic.iconCardBgColor);
-                  } else {
-                    document.documentElement.style.setProperty("--myicon-icon-bg", "#fafbf6");
-                  }
-                }
+                if (a.themeColor) applyTheme(a.themeColor);
                 if (a.isDark) {
                   document.documentElement.classList.add("dark");
+                } else {
+                  document.documentElement.classList.remove("dark");
                 }
               }
+              var ic = s.icon;
+              if (ic) applyIconColors(ic);
             }
           } catch(e) {}
         })();
-      `,
+      `;
+      },
       type: "text/javascript",
       tagPosition: "head",
     },
@@ -204,6 +228,12 @@ if (appData.value) {
   globalVars.setting.text = setting.text;
   globalVars.setting.site =
     setting.site || { language: "zh-CN", urlPrefix: "", customCss: "" };
+  // 方案二：个人偏好分区以服务端 setting.json 为全局默认值（管理员可改，访客 local 可覆盖）
+  globalVars.setting.appearance = setting.appearance || globalVars.setting.appearance;
+  globalVars.setting.wallpaper = setting.wallpaper || globalVars.setting.wallpaper;
+  globalVars.setting.icon = setting.icon || globalVars.setting.icon;
+  globalVars.setting.search = setting.search || globalVars.setting.search;
+  globalVars.setting.pagination = setting.pagination || globalVars.setting.pagination;
   globalVars.data.wallpaper = wallpaperFolder;
   globalVars.data.iconCategories = iconCategories;
   // iconFiles 初始为空数组，客户端 onMounted 后异步加载
@@ -225,9 +255,15 @@ onMounted(async () => {
     if (saved.icon) Object.assign(globalVars.setting.icon, saved.icon);
     if (saved.search) Object.assign(globalVars.setting.search, saved.search);
     if (saved.pagination) Object.assign(globalVars.setting.pagination, saved.pagination);
-    if (saved.site?.language) {
-      globalVars.setting.site.language = saved.site.language;
-      locale.value = saved.site.language;
+    if (saved.site) {
+      // 语言 + urlPrefix/customCss 都恢复（游客可本地自定义站点前缀与自定义 CSS）
+      if (saved.site.language) {
+        globalVars.setting.site.language = saved.site.language;
+        locale.value = saved.site.language;
+        localeCookie.value = saved.site.language;
+      }
+      if (saved.site.urlPrefix) globalVars.setting.site.urlPrefix = saved.site.urlPrefix;
+      if (saved.site.customCss) globalVars.setting.site.customCss = saved.site.customCss;
     }
     if (saved.text) {
       delete saved.text;
@@ -239,6 +275,7 @@ onMounted(async () => {
   }
   if (globalVars.setting.site.language) {
     locale.value = globalVars.setting.site.language;
+    localeCookie.value = globalVars.setting.site.language;
   }
 
   // 2. 主题色（必须在 auth-status 网络请求之前应用，否则刷新时主题色会短暂显示为错误值）

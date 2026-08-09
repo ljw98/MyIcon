@@ -1,17 +1,30 @@
 <template>
   <div class="setting-page">
+    <div v-for="(col, colIndex) in columns" :key="colIndex" class="masonry-col">
+      <template v-for="cardKey in col" :key="cardKey">
     <!-- 外观设置 -->
-    <div class="card">
+    <div class="card" v-if="cardKey === 'appearance'">
       <div class="card-title">
         <span class="icon-bg bg-appearance"><img src="/data/img/appearance.png" /></span>
         <div>{{ $t("settings.appearance") }}</div>
-        <el-button
-          @click="resetSection('外观设置')"
-          class="reset-btn"
-          type="warning"
-          :icon="RefreshLeft"
-          circle
-        />
+        <el-tooltip v-if="props.isAdmin && dirtySections.appearance" :content="$t('settings.publishToServer')" placement="bottom">
+            <el-button
+              @click="publishSection('外观设置')"
+              class="publish-btn"
+              type="success"
+              :icon="IconPublish"
+              circle
+            />
+          </el-tooltip>
+        <el-tooltip :content="$t('settings.resetTitle')" placement="bottom">
+          <el-button
+            @click="resetSection('外观设置')"
+            class="reset-btn"
+            type="warning"
+            :icon="RefreshLeft"
+            circle
+          />
+        </el-tooltip>
       </div>
       <div class="card-item">
         <div class="card-item2">
@@ -112,17 +125,28 @@
       </div>
     </div>
     <!-- 壁纸设置 -->
-    <div class="card">
+    <div class="card" v-if="cardKey === 'wallpaper'">
       <div class="card-title">
         <span class="icon-bg bg-wallpaper"><img src="/data/img/wallpaper.png" /></span>
         <div>{{ $t("settings.wallpaper") }}</div>
-        <el-button
-          @click="resetSection('壁纸设置')"
-          class="reset-btn"
-          type="warning"
-          :icon="RefreshLeft"
-          circle
-        />
+        <el-tooltip v-if="props.isAdmin && dirtySections.wallpaper" :content="$t('settings.publishToServer')" placement="bottom">
+            <el-button
+              @click="publishSection('壁纸设置')"
+              class="publish-btn"
+              type="success"
+              :icon="IconPublish"
+              circle
+            />
+          </el-tooltip>
+        <el-tooltip :content="$t('settings.resetTitle')" placement="bottom">
+          <el-button
+            @click="resetSection('壁纸设置')"
+            class="reset-btn"
+            type="warning"
+            :icon="RefreshLeft"
+            circle
+          />
+        </el-tooltip>
       </div>
       <div class="card-subtitle">{{ $t("settings.bgType") }}</div>
       <el-radio-group
@@ -131,7 +155,7 @@
       >
         <el-radio value="local">{{ $t("settings.local") }}</el-radio>
         <el-radio value="network">{{ $t("settings.network") }}</el-radio>
-        <el-radio value="custom">{{ $t("settings.custom") }}</el-radio>
+        <el-radio v-if="props.isAdmin" value="custom">{{ $t("settings.custom") }}</el-radio>
       </el-radio-group>
       <div class="card-item">
         <div class="card-item2" v-if="globalVars.setting.wallpaper.bgType === 'local'" style="width: 100%">
@@ -159,7 +183,7 @@
             :placeholder="$t('settings.placeholder.networkUrl')"
           />
         </div>
-        <div class="card-item2" v-if="globalVars.setting.wallpaper.bgType === 'custom'" style="width: 100%">
+        <div class="card-item2" v-if="globalVars.setting.wallpaper.bgType === 'custom' && props.isAdmin" style="width: 100%">
           <div class="card-subtitle">{{ $t("settings.custom") }}</div>
           <el-upload
             :show-file-list="false"
@@ -172,19 +196,38 @@
           </el-upload>
         </div>
       </div>
+      <!-- 镜像显示开关（单独一行，独立于 card-item） -->
+      <div class="card-item2" style="width: 100%; margin-top: 10px">
+        <div class="card-subtitle">{{ $t("settings.mirrorDisplay") }}</div>
+        <el-switch
+          v-model="globalVars.setting.wallpaper.mirrorDisplay"
+          @change="saveLocalStorage('壁纸设置', $t('settings.mirrorDisplay'))"
+        />
+      </div>
     </div>
     <!-- 图标设置 -->
-    <div class="card">
+    <div class="card" v-if="cardKey === 'icon'">
       <div class="card-title">
         <span class="icon-bg bg-icon"><img src="/data/img/icon.png" /></span>
         <div>{{ $t("settings.icon") }}</div>
-        <el-button
-          @click="resetSection('图标设置')"
-          class="reset-btn"
-          type="warning"
-          :icon="RefreshLeft"
-          circle
-        />
+        <el-tooltip v-if="props.isAdmin && dirtySections.icon" :content="$t('settings.publishToServer')" placement="bottom">
+            <el-button
+              @click="publishSection('图标设置')"
+              class="publish-btn"
+              type="success"
+              :icon="IconPublish"
+              circle
+            />
+          </el-tooltip>
+        <el-tooltip :content="$t('settings.resetTitle')" placement="bottom">
+          <el-button
+            @click="resetSection('图标设置')"
+            class="reset-btn"
+            type="warning"
+            :icon="RefreshLeft"
+            circle
+          />
+        </el-tooltip>
       </div>
       <div class="card-item">
         <div class="card-item2">
@@ -235,17 +278,28 @@
       </div>
     </div>
     <!-- 搜索设置 -->
-    <div class="card">
+    <div class="card" v-if="cardKey === 'search'">
       <div class="card-title">
         <span class="icon-bg bg-search"><img src="/data/img/search.png" /></span>
         <div>{{ $t("settings.search") }}</div>
-        <el-button
-          @click="resetSection('搜索设置')"
-          class="reset-btn"
-          type="warning"
-          :icon="RefreshLeft"
-          circle
-        />
+        <el-tooltip v-if="props.isAdmin && dirtySections.search" :content="$t('settings.publishToServer')" placement="bottom">
+            <el-button
+              @click="publishSection('搜索设置')"
+              class="publish-btn"
+              type="success"
+              :icon="IconPublish"
+              circle
+            />
+          </el-tooltip>
+        <el-tooltip :content="$t('settings.resetTitle')" placement="bottom">
+          <el-button
+            @click="resetSection('搜索设置')"
+            class="reset-btn"
+            type="warning"
+            :icon="RefreshLeft"
+            circle
+          />
+        </el-tooltip>
       </div>
       <div class="card-item">
         <div class="card-item2">
@@ -282,17 +336,28 @@
       </el-radio-group>
     </div>
     <!-- 分页设置 -->
-    <div class="card">
+    <div class="card" v-if="cardKey === 'pagination'">
       <div class="card-title">
         <span class="icon-bg bg-pagination"><img src="/data/img/pagination.png" /></span>
         <div>{{ $t("settings.pagination") }}</div>
-        <el-button
-          @click="resetSection('分页设置')"
-          class="reset-btn"
-          type="warning"
-          :icon="RefreshLeft"
-          circle
-        />
+        <el-tooltip v-if="props.isAdmin && dirtySections.pagination" :content="$t('settings.publishToServer')" placement="bottom">
+            <el-button
+              @click="publishSection('分页设置')"
+              class="publish-btn"
+              type="success"
+              :icon="IconPublish"
+              circle
+            />
+          </el-tooltip>
+        <el-tooltip :content="$t('settings.resetTitle')" placement="bottom">
+          <el-button
+            @click="resetSection('分页设置')"
+            class="reset-btn"
+            type="warning"
+            :icon="RefreshLeft"
+            circle
+          />
+        </el-tooltip>
       </div>
       <div class="card-item">
         <div class="card-item2">
@@ -316,7 +381,7 @@
           v-model="globalVars.setting.pagination.paginationSize"
           @change="saveLocalStorage('分页设置', $t('settings.paginationSize'))"
           :min="50"
-          :max="100"
+          :max="500"
           :step="10"
           class="pagination-size-slider"
         />
@@ -324,15 +389,15 @@
           v-model="globalVars.setting.pagination.paginationSize"
           @change="saveLocalStorage('分页设置', $t('settings.paginationSize'))"
           :min="50"
-          :max="100"
+          :max="500"
           :step="10"
           controls-position="right"
           class="pagination-size-input"
         />
       </div>
     </div>
-    <!-- 站点设置 -->
-    <div class="card">
+    <!-- 站点设置（管理员写服务端，游客仅本地浏览器） -->
+    <div class="card" v-if="cardKey === 'site'">
       <div class="card-title">
         <span class="icon-bg bg-site"><img src="/data/img/site.png" /></span>
         <div>{{ $t("settings.site") }}</div>
@@ -380,8 +445,8 @@
 }"
       />
     </div>
-    <!-- 文字内容 -->
-    <div class="card">
+    <!-- 文字内容（仅管理员） -->
+    <div class="card" v-if="cardKey === 'text' && props.isAdmin">
       <div class="card-title">
         <span class="icon-bg bg-font"><img src="/data/img/font.png" /></span>
         <div>{{ $t("settings.text") }}</div>
@@ -427,8 +492,8 @@
         :placeholder="$t('settings.placeholder.desc2')"
       />
     </div>
-    <!-- 账号安全 -->
-    <div class="card">
+    <!-- 账号安全（仅管理员） -->
+    <div class="card" v-if="cardKey === 'security' && props.isAdmin">
       <div class="card-title">
         <span class="icon-bg bg-security"><img src="/data/img/security.png" /></span>
         <div>{{ $t("settings.security") }}</div>
@@ -476,8 +541,8 @@
         autocomplete="new-password"
       />
     </div>
-    <!-- 数据管理 -->
-    <div class="card">
+    <!-- 数据管理（仅管理员） -->
+    <div class="card" v-if="cardKey === 'data' && props.isAdmin">
       <div class="card-title">
         <span class="icon-bg bg-data"><img :src="'/data/img/data.png'" /></span>
         <div>{{ $t("settings.dataManagement") }}</div>
@@ -537,10 +602,13 @@
         </div>
       </div>
     </div>
+      </template>
+    </div>
   </div>
 </template>
 <script setup>
 import { Check, Close, Refresh, RefreshLeft, Upload } from "@element-plus/icons-vue";
+  import IconPublish from "~/components/IconPublish.vue";
 import { computed, onMounted, onBeforeUnmount, onActivated, onDeactivated, reactive, ref, watch, nextTick } from "vue";
 import { ElNotification } from "element-plus";
 import { init, use } from "echarts/core";
@@ -552,6 +620,111 @@ import api from "~/utils/api.js";
 
 const { locale, t } = useI18n();
 const globalVars = inject("globalVars");
+const props = defineProps({
+  isAdmin: { type: Boolean, default: false },
+});
+
+// ===== 瀑布流：固定列数轮询分配（与 about.vue 一致，无高度计算、无重排） =====
+
+// 所有卡片 key：游客可见前 5 张，管理员额外可见后 4 张
+const ALL_CARD_KEYS = [
+  "appearance",
+  "wallpaper",
+  "icon",
+  "search",
+  "pagination",
+  "site",
+  "text",
+  "security",
+  "data",
+];
+
+// 当前角色可见的卡片 key 列表
+// 游客：前 5 张本地卡片 + 站点设置（site，本地存储）；管理员：全部
+const cardKeys = computed(() =>
+  props.isAdmin
+    ? ALL_CARD_KEYS
+    : [...ALL_CARD_KEYS.slice(0, 5), "site"],
+);
+
+// 使用 useCookie 持久化列数（SSR 可读，刷新后 SSR 直接渲染正确列数，不重排）
+const colCountCookie = useCookie("myicon_setting_cols", { default: () => 3 });
+
+// 根据屏幕宽度计算列数
+function getColumnCount() {
+  if (import.meta.client) {
+    const width = window.innerWidth;
+    if (width < 768) return 1;
+    if (width < 1200) return 2;
+  }
+  return 3;
+}
+
+// 按指定列数轮询分配卡片
+function distributeCards(count) {
+  const cols = Array.from({ length: count }, () => []);
+  cardKeys.value.forEach((key, i) => {
+    cols[i % count].push(key);
+  });
+  return cols;
+}
+
+// SSR 阶段用 cookie 值渲染，客户端挂载后仅在列数不一致时才重新分配
+const columns = ref(distributeCards(colCountCookie.value));
+
+onMounted(() => {
+  const count = getColumnCount();
+  if (count !== colCountCookie.value) {
+    columns.value = distributeCards(count);
+    colCountCookie.value = count;
+  }
+  window.addEventListener("resize", handleMasonryResize);
+});
+
+function handleMasonryResize() {
+  const count = getColumnCount();
+  if (count !== colCountCookie.value) {
+    columns.value = distributeCards(count);
+    colCountCookie.value = count;
+  }
+}
+
+// 角色变化（游客→管理员）时重新分配卡片，确保管理卡片出现
+watch(
+  () => props.isAdmin,
+  () => {
+    columns.value = distributeCards(getColumnCount());
+  },
+);
+
+// 瀑布流列重排时，图表旧 DOM 会被销毁重建，需释放旧实例并在 DOM 更新后重渲染
+watch(
+  columns,
+  () => {
+    if (chartInstance) {
+      window.removeEventListener("resize", handleChartResize);
+      chartInstance.dispose();
+      chartInstance = null;
+    }
+    if (statsLoaded.value) {
+      nextTick(() => renderChart());
+    }
+  },
+);
+
+// 各分区「本页已修改」标志：修改后显示发布按钮，发布后隐藏，刷新后自动重置
+const dirtySections = reactive({
+  appearance: false,
+  wallpaper: false,
+  icon: false,
+  search: false,
+  pagination: false,
+});
+
+// 标记某分区已被修改（显示发布按钮）
+function markDirty(key) {
+  dirtySections[key] = true;
+}
 
 // 各分区出厂默认值（与 app.vue 中 globalVars.setting 初始值一致）
 const DEFAULT_SETTINGS = {
@@ -573,6 +746,7 @@ const DEFAULT_SETTINGS = {
     networkUrl: "https://wallpaper.ospyo.com/api/v2/anime",
     customPath: "",
     bgColor: "#606266",
+    mirrorDisplay: true,
   },
   icon: {
     iconSize: 64,
@@ -594,7 +768,7 @@ const DEFAULT_SETTINGS = {
   pagination: {
     showPagination: true,
     hideSinglePage: true,
-    paginationSize: 50,
+    paginationSize: 100,
   },
 };
 
@@ -686,9 +860,11 @@ function handleChartResize() {
 }
 
 function ensureChartInstance() {
-  if (!chartRef.value) return null;
+  // 图表容器在瀑布流 v-for 内，模板 ref 会收集为数组，取首个元素
+  const dom = Array.isArray(chartRef.value) ? chartRef.value[0] : chartRef.value;
+  if (!dom) return null;
   if (!chartInstance) {
-    chartInstance = init(chartRef.value);
+    chartInstance = init(dom);
     window.addEventListener("resize", handleChartResize);
   }
   return chartInstance;
@@ -884,6 +1060,7 @@ watch(
 
 onBeforeUnmount(() => {
   window.removeEventListener("resize", handleChartResize);
+  window.removeEventListener("resize", handleMasonryResize);
   chartInstance?.dispose();
   chartInstance = null;
   stopProgressPolling(); // 清理生成进度轮询定时器
@@ -891,6 +1068,7 @@ onBeforeUnmount(() => {
 
 onDeactivated(() => {
   window.removeEventListener("resize", handleChartResize);
+  window.removeEventListener("resize", handleMasonryResize);
   chartInstance?.dispose();
   chartInstance = null;
   stopProgressPolling(); // 清理生成进度轮询定时器
@@ -899,6 +1077,7 @@ onDeactivated(() => {
 onActivated(() => {
   // 重新注册 resize 监听
   window.addEventListener("resize", handleChartResize);
+  window.addEventListener("resize", handleMasonryResize);
   // 重新渲染图表
   nextTick(() => renderChart());
 });
@@ -916,6 +1095,18 @@ function showButton(val) {
 
 // 取消还原
 async function handleCancel(val) {
+  if (val == "系统设置" && !props.isAdmin) {
+    // 游客：站点设置仅本地，取消从 localStorage 还原为已保存值
+    const raw = localStorage.getItem("user-settings");
+    const savedSite = raw ? (JSON.parse(raw).site || {}) : {};
+    globalVars.setting.site = {
+      language: savedSite.language || "zh-CN",
+      urlPrefix: savedSite.urlPrefix || "",
+      customCss: savedSite.customCss || "",
+    };
+    data.systemButton = false;
+    return;
+  }
   let setting = await api.readConfig("public/data/setting.json");
   if (val == "文字内容") {
     globalVars.setting.text = setting.text;
@@ -979,13 +1170,22 @@ async function saveFile(val) {
     });
     }
   } else if (val == "系统设置") {
-    const oldSite = setting.site || {};
-    const newSite = globalVars.setting.site;
-    for (const key of ["language", "urlPrefix", "customCss"]) {
-      if (oldSite[key] !== newSite[key]) changedFields.push(FIELD_NAMES[key]());
+    if (props.isAdmin) {
+      const oldSite = setting.site || {};
+      const newSite = globalVars.setting.site;
+      for (const key of ["language", "urlPrefix", "customCss"]) {
+        if (oldSite[key] !== newSite[key]) changedFields.push(FIELD_NAMES[key]());
+      }
+      setting.site = newSite;
+      // 管理员也同步本地，保证刷新后本地值不覆盖服务端新值（不弹通知，saveFile 后面会统一提示）
+      syncSiteToLocalStorage();
+      data.systemButton = false;
+    } else {
+      // 游客：仅存本地浏览器，不写服务端
+      saveLocalStorage("系统设置");
+      data.systemButton = false;
+      return;
     }
-    setting.site = newSite;
-    data.systemButton = false;
   }
   let path = "public/data/setting.json";
   try {
@@ -1013,17 +1213,23 @@ async function saveFile(val) {
   });
 }
 
-// 页面挂载时读取认证配置与数据统计（三个请求相互独立，并行发起）
+// 页面挂载时读取数据；管理员额外读取认证配置与恢复后台任务
 onMounted(async () => {
-  const authPromise = api.getAuthConfig().then((authConfig) => {
-    data.tourist = authConfig.tourist;
-    if (authConfig.username) {
-      data.username = authConfig.username;
-    }
-  }).catch((err) => {
-    console.error("读取认证配置失败", err);
-  });
-  await Promise.all([authPromise, loadDataStats(), checkRunningTask()]);
+  if (props.isAdmin) {
+    // 管理员：认证配置 + 数据统计 + 任务恢复并行
+    const authPromise = api.getAuthConfig().then((authConfig) => {
+      data.tourist = authConfig.tourist;
+      if (authConfig.username) {
+        data.username = authConfig.username;
+      }
+    }).catch((err) => {
+      console.error("读取认证配置失败", err);
+    });
+    await Promise.all([authPromise, loadDataStats(), checkRunningTask()]);
+  } else {
+    // 游客：仅加载数据统计（只读展示）
+    await loadDataStats();
+  }
 });
 
 // 重置分区设置
@@ -1041,7 +1247,51 @@ function resetSection(val) {
   saveLocalStorage(val, name, true);
 }
 
-// 保存 localStorage
+// 将当前分区设置写入服务端 setting.json，作为全站默认（仅管理员手动触发）
+async function publishSection(val) {
+  const key = RESET_SECTION_KEY[val];
+  if (!key) return;
+  try {
+    // 基于现有配置合并，避免覆盖 text/site 等服务端字段
+    const merge = (await api.readConfig("public/data/setting.json")) || {};
+    if (val == "外观设置") {
+      merge.appearance = globalVars.setting.appearance;
+      merge.icon = globalVars.setting.icon; // 外观里的图标配色一并发布
+    } else {
+      merge[key] = globalVars.setting[key];
+    }
+    await api.writeConfig("public/data/setting.json", merge);
+    // 发布成功后清除脏标记，按钮隐藏
+    dirtySections[key] = false;
+    ElNotification({
+      title: sectionNames[val] ? sectionNames[val]() : val,
+      message: t("settings.publishSuccess"),
+      type: "success",
+      duration: 1500,
+    });
+  } catch (err) {
+    ElNotification({
+      title: t("settings.errorConfigSave"),
+      message: "",
+      type: "error",
+      duration: 2000,
+    });
+  }
+}
+
+// 将站点设置同步到 localStorage（不弹通知、不标记脏；管理员保存服务端时调用，保证刷新后不覆盖）
+function syncSiteToLocalStorage() {
+  const raw = localStorage.getItem("user-settings");
+  const setting = raw ? JSON.parse(raw) : {};
+  setting.site = {
+    language: globalVars.setting.site.language,
+    urlPrefix: globalVars.setting.site.urlPrefix || "",
+    customCss: globalVars.setting.site.customCss || "",
+  };
+  localStorage.setItem("user-settings", JSON.stringify(setting));
+}
+
+// 保存 localStorage（仅当前浏览器，不再自动同步服务端）
 function saveLocalStorage(val, item, isReset) {
   const raw = localStorage.getItem("user-settings");
   // localStorage 无数据或解析失败时从空对象开始，只写当前分区，避免把服务端配置（text/site）带进 localStorage
@@ -1063,10 +1313,20 @@ function saveLocalStorage(val, item, isReset) {
   } else if (val == "分页设置") {
     setting.pagination = globalVars.setting.pagination;
   } else if (val == "系统设置") {
-    // 仅持久化语言偏好，urlPrefix/customCss 是服务端配置
-    setting.site = { language: globalVars.setting.site.language };
+    // 站点设置（本站点击保存后）：管理员写服务端经由 saveFile，这里统一持久化到本地
+    // urlPrefix/customCss/language 游客也可本地修改，各看各的
+    setting.site = {
+      language: globalVars.setting.site.language,
+      urlPrefix: globalVars.setting.site.urlPrefix || "",
+      customCss: globalVars.setting.site.customCss || "",
+    };
   }
   localStorage.setItem("user-settings", JSON.stringify(setting));
+  // 修改则标记脏（显示发布按钮）；重置则清除标记
+  const dirtyKey = RESET_SECTION_KEY[val];
+  if (dirtyKey) {
+    dirtySections[dirtyKey] = !isReset;
+  }
   if (isReset) {
     ElNotification({
       title: sectionNames[val] ? sectionNames[val]() : val,
@@ -1087,6 +1347,12 @@ function saveLocalStorage(val, item, isReset) {
 // 设置语言
 function handleLang(val) {
   locale.value = val;
+  // 同步持久化到 cookie，SSR 阶段即可读取正确语言，避免刷新时先显示中文再切英文
+  const cookie = useCookie("myicon-locale", {
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax",
+  });
+  cookie.value = val;
   saveLocalStorage("系统设置", t("settings.language"));
 }
 
@@ -1108,8 +1374,18 @@ async function handleLogout() {
 <style scoped>
 .setting-page {
   padding: 10px;
-  column-width: 380px;
-  column-gap: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* 瀑布流：每列独立，卡片高度不同 */
+.masonry-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
 /* 输入框/下拉框圆角调圆 */
@@ -1180,12 +1456,6 @@ async function handleLogout() {
   background-color: var(--myicon-card);
   border-radius: 20px;
   padding: 15px;
-  break-inside: avoid;
-  margin-bottom: 10px;
-}
-
-.card:last-child {
-  margin-bottom: 0;
 }
 
 .card-title {
@@ -1332,6 +1602,14 @@ async function handleLogout() {
   --el-button-text-color: #fff;
   --el-button-hover-text-color: #fff;
   --el-button-active-text-color: #fff;
+}
+
+.card-title .publish-btn {
+  position: absolute;
+  top: 0;
+  right: 30px;
+  width: 20px;
+  height: 20px;
 }
 
 .card-subtitle {

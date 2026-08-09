@@ -49,7 +49,7 @@ export default defineEventHandler(async (event) => {
     if (origStat.mtimeMs <= thumbStat.mtimeMs) {
       const data = await fs.readFile(thumbPath)
       setHeader(event, 'Content-Type', 'image/webp')
-      setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
+      setHeader(event, 'Cache-Control', 'no-cache')
       return data
     }
   }
@@ -71,6 +71,6 @@ export default defineEventHandler(async (event) => {
   await fs.writeFile(thumbPath, data)
 
   setHeader(event, 'Content-Type', 'image/webp')
-  setHeader(event, 'Cache-Control', 'public, max-age=31536000, immutable')
+  setHeader(event, 'Cache-Control', 'no-cache')
   return data
 })

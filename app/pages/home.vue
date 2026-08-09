@@ -384,7 +384,7 @@ function previewImage(item) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 5px;
+  padding: 7px;
   border-radius: v-bind("globalVars.setting.icon.borderRadius + 'px'");
   border: v-bind(
     "globalVars.setting.icon.showBorder ? '1px dashed #c8c9ccc7' : 'none'"

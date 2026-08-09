@@ -5,7 +5,7 @@ const ICON_ROOT = join(process.cwd(), 'public/data/icon')
 
 // 读取目录内容，返回与 /api/config readDir 一致的结构
 async function readDirEntries(fullPath) {
-  const files = (await fs.readdir(fullPath)).filter(name => name !== '.DS_Store')
+  const files = (await fs.readdir(fullPath)).filter(name => name !== '.DS_Store' && name !== 'Cover.png')
   return Promise.all(files.map(async name => {
     const fileFullPath = join(fullPath, name)
     const stats = await fs.stat(fileFullPath)

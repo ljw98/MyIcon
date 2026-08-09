@@ -1,5 +1,5 @@
 import * as fs from 'fs'
-import { join, extname, dirname } from 'path'
+import { join, extname } from 'path'
 import { validateToken, cleanupExpiredTokens } from '../utils/auth'
 import sharp from 'sharp'
 
@@ -100,7 +100,7 @@ export default defineEventHandler(async (event) => {
       const ext = extname(name)
       const isDir = stats.isDirectory()
       const size = isDir
-        ? (await fs.promises.readdir(fileFullPath)).filter(n => n !== '.DS_Store').length
+        ? (await fs.promises.readdir(fileFullPath)).filter(n => n !== '.DS_Store' && n !== 'Cover.png').length
         : stats.size
       return {
         name: ext ? name.slice(0, -ext.length) : name,
@@ -192,19 +192,16 @@ export default defineEventHandler(async (event) => {
 
     await fs.promises.writeFile(fullPath, buffer)
 
-    // 上传后自动生成缩略图（非 SVG 文件）
+    // 上传后删除对应缩略图缓存，强制下次请求时按原图重新生成。
+    // 这样封面/图标更新后，弹窗（直接读原图）与搜索下拉/列表（走缩略图 API）
+    // 都会显示一致的新图，避免浏览器继续使用旧缩略图。
     if (ext !== '.svg') {
       try {
         const thumbRel = filePath.replace(/^public\/data\//, '').replace(extname(filePath), '.webp')
         const thumbPath = join(process.cwd(), 'public/data/.thumb', thumbRel)
-        await fs.promises.mkdir(dirname(thumbPath), { recursive: true })
-        await sharp(Buffer.from(buffer))
-          .resize(200, undefined, { withoutEnlargement: true })
-          .webp({ quality: 80 })
-          .toFile(thumbPath)
+        await fs.promises.unlink(thumbPath)
       } catch (e) {
-        // 缩略图生成失败不影响上传结果
-        console.error('Thumbnail generation failed:', e.message)
+        // 缩略图不存在（首次上传）则忽略
       }
     }
 

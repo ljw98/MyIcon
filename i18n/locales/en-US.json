@@ -67,6 +67,8 @@
     "errorAuthRead": "Failed to read auth config",
     "errorAuthSave": "Failed to save auth config",
     "errorConfigSave": "Failed to save config",
+    "publishToServer": "Apply as site default",
+    "publishSuccess": "Applied as site default",
     "logoutSuccess": "Logged out",
     "saved": "Saved",
     "modified": "Modified",
@@ -83,6 +85,7 @@
     },
     "upload": "Upload Wallpaper",
     "uploadImage": "Upload Image",
+    "mirrorDisplay": "Mirror Display",
     "customWallpaperTip": "Upload and apply as wallpaper",
     "dataManagement": "Data Management",
     "chartCategory": "Icon Categories",
@@ -195,7 +198,7 @@
     "thanksDesc": "Thanks to the following excellent projects and authors for the great presentation",
     "techStack": "Tech Stack",
     "techStackDesc": "This project is built with the following tech stack, feel free to learn from it",
-    "changelog": "Changelog",
+    "changelog": "Version History",
     "coffee": "Buy Me a Coffee",
     "coffeeDesc1": "Thanks to every MyIcon user! If this little tool helps you, feel free to buy me a coffee~",
     "coffeeDesc2": "Every bit of support is the biggest encouragement for us!",
@@ -217,18 +220,14 @@
       "element": "Vue 3 component library"
     },
     "log": {
-      "aiCoding": "Introduced AI-assisted coding",
-      "newNuxt": "Brand new Nuxt architecture",
-      "fixCors": "Fixed CORS issue",
-      "fixUploadSize": "Fixed upload file size limit",
-      "addConfig": "Added personal configuration",
-      "addFileManager": "Added file management feature",
-      "dockerVersion": "Docker version released",
-      "fetchCorsIssue": "Switched to Fetch method, CORS issue",
-      "localJson": "Changed to read local JSON",
-      "autoLocalData": "Auto fetch local data",
-      "readExcel": "Read Excel data",
-      "newProject": "Project created"
+      "openTourist": "Permission management added",
+      "aiCoding": "AI-assisted development",
+      "nuxtMigrate": "Migrated to Nuxt framework",
+      "addFileManager": "File management module",
+      "nodeExpress": "Node.js + Express backend",
+      "addConfig": "Personalized configuration",
+      "dockerVersion": "Docker image release",
+      "newProject": "Project inception"
     }
   }
 }

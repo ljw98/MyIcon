@@ -1,7 +1,7 @@
 /**
  * 简易 IP 限流中间件
  * - 登录接口（/api/login）：5 次/分钟/IP
- * - 写操作接口（/api/config 写、/api/auth-save）：20 次/分钟/IP
+ * - 写操作接口（/api/config 写、/api/authSave）：20 次/分钟/IP
  * 内存存储，进程重启后重置（单实例够用）
  */
 const WINDOW_MS = 60 * 1000
@@ -9,7 +9,7 @@ const WINDOW_MS = 60 * 1000
 // 限流规则：路径前缀 -> { limit, 是否写操作 }
 const RULES = [
   { match: '/api/login', limit: 5 },
-  { match: '/api/auth-save', limit: 20 },
+  { match: '/api/authSave', limit: 20 },
   { match: '/api/config', limit: 120 }, // readDir/read 每次页面加载约 6 次，写操作无法在中间件区分，总量放宽
 ]
 
