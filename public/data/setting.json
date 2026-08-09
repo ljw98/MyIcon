@@ -1,0 +1,55 @@
+{
+  "text": {
+    "websiteName": "MyIcon",
+    "features": "开源免费，提供在线图标链接，支持文件管理功能",
+    "desc1": "极简图标库，",
+    "desc2": "专为你的 NAS 设计"
+  },
+  "site": {
+    "language": "zh-CN",
+    "urlPrefix": "",
+    "customCss": ""
+  },
+  "appearance": {
+    "isDark": false,
+    "bgBlur": 12,
+    "themeColor": {
+      "primary": "rgba(64, 64, 32, 0.3)",
+      "accent": "rgb(192, 192, 192)",
+      "text": "#333333",
+      "card": "#fafbf6",
+      "cardTitle": "#333333",
+      "cardDesc": "#666666"
+    }
+  },
+  "wallpaper": {
+    "bgType": "local",
+    "localPath": "/data/wallpaper/bg7.jpg",
+    "networkUrl": "https://wallpaper.ospyo.com/api/v2/anime",
+    "bgColor": "#606266",
+    "customPath": "",
+    "mirrorDisplay": true
+  },
+  "icon": {
+    "iconSize": 64,
+    "borderRadius": 12,
+    "iconSpacing": 12,
+    "showIconName": true,
+    "showBorder": false,
+    "backgroundColor": "#f5f5f5",
+    "iconNameColor": "#333",
+    "iconCardTextColor": "#333",
+    "iconCardBgColor": "#fafbf6"
+  },
+  "search": {
+    "showSearch": true,
+    "realSearch": true,
+    "sortBy": "name",
+    "sortOrder": "asc"
+  },
+  "pagination": {
+    "showPagination": true,
+    "hideSinglePage": true,
+    "paginationSize": 100
+  }
+}

@@ -14,16 +14,9 @@ public/data/.thumb/
 *.bak*
 _backup/
 
-# 运行时数据（大体积二进制，不入库）
-public/data/icon/
-public/data/wallpaper/
-public/data/qrcode/
-public/data/img/
-
 # 敏感数据（凭据/会话 token，绝不上传）
 server/data/auth.json
 server/data/tokens.json
-public/data/setting.json
 
 # 截图等临时文件
 ssr-home.png

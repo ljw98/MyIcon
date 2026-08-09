@@ -1,0 +1,33 @@
+# 依赖与构建产物
+node_modules
+.nuxt
+.output
+
+# Git
+.git
+.gitignore
+
+# 日志与系统文件
+*.log
+.DS_Store
+
+# 缩略图缓存
+public/data/.thumb
+
+# 历史备份文件
+*.bak*
+_backup
+
+# 敏感数据（绝不打进镜像）
+server/data/auth.json
+server/data/tokens.json
+
+# 本地开发脚本与临时文件
+dev.sh
+ssr-home.png
+tmp-*.png
+pnpm-lock.yaml
+
+# 本地 Docker 数据卷（避免误打包宿主数据）
+myicon-data
+myicon-auth

@@ -22,11 +22,11 @@
         <div class="card-subtitle">{{ $t("about.projectAddress") }}</div>
         <a
           class="card-url"
-          href="https://gitee.com/heizicao/my-icon"
+          href="https://github.com/ljw98/MyIcon"
           target="_blank"
           rel="noopener"
         >
-          https://gitee.com/heizicao/my-icon
+          https://github.com/ljw98/MyIcon
         </a>
         <div class="card-subtitle">{{ $t("about.contactEmail") }}</div>
         <div class="card-desc">909404721@qq.com</div>
