@@ -13,17 +13,7 @@ RUN npm run build
 
 # 生成默认认证配置（admin / 123456 的 scrypt 哈希）
 # 仓库不存明文密码，镜像构建时动态生成，保证开箱即用
-RUN node -e "
-const { scryptSync, randomBytes } = require('crypto');
-const KEY_LENGTH = 64;
-const password = '123456';
-const salt = randomBytes(16).toString('base64');
-const hash = scryptSync(password, salt, KEY_LENGTH).toString('base64');
-const auth = { tourist: true, username: 'admin', password: salt + ':' + hash };
-require('fs').mkdirSync('server/data', { recursive: true });
-require('fs').writeFileSync('server/data/auth.json', JSON.stringify(auth, null, 2));
-console.log('default auth.json generated');
-"
+RUN node scripts/gen-default-auth.mjs
 
 # ============ 运行阶段 ============
 FROM node:22-slim

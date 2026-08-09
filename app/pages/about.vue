@@ -284,16 +284,14 @@ function handleDialog(num) {
 // Docker 部署代码高亮（轻量 YAML 高亮，Monokai 配色）
 const dockerCode = `services:
   myicon:
-    build: .
+    image: ghcr.io/ljw98/myicon:latest
     container_name: myicon
-    volumes:
-      - myicon-data:/app/public/data
     ports:
       - "3000:3000"
-    restart: unless-stopped
-
-volumes:
-  myicon-data:`;
+    volumes:
+      - ./myicon-data:/app/public/data
+      - ./myicon-auth:/app/server/data
+    restart: unless-stopped`;
 
 function escapeHtml(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
